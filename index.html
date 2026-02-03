@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mental Mess - ¿Serás capaz de controlar el desorden mental?</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <!-- Pantalla de inicio -->
+    <div id="start-screen" class="screen active">
+        <div class="logo-container">
+            <h1 class="game-title">MENTAL<br>MESS</h1>
+            <p class="tagline">¿Serás capaz de controlar el desorden mental?</p>
+        </div>
+
+        <div class="menu-container">
+            <div class="difficulty-selector">
+                <h2>Selecciona la dificultad</h2>
+                <div class="difficulty-buttons">
+                    <button class="difficulty-btn" data-difficulty="easy">
+                        <span class="difficulty-icon">😊</span>
+                        <span class="difficulty-name">Fácil</span>
+                    </button>
+                    <button class="difficulty-btn selected" data-difficulty="medium">
+                        <span class="difficulty-icon">🤔</span>
+                        <span class="difficulty-name">Intermedio</span>
+                    </button>
+                    <button class="difficulty-btn" data-difficulty="hard">
+                        <span class="difficulty-icon">🔥</span>
+                        <span class="difficulty-name">Difícil</span>
+                    </button>
+                </div>
+            </div>
+
+            <button id="start-game-btn" class="primary-btn">Comenzar Juego</button>
+            <button id="rules-btn" class="secondary-btn">Ver Reglas</button>
+        </div>
+    </div>
+
+    <!-- Pantalla de reglas -->
+    <div id="rules-screen" class="screen">
+        <div class="rules-container">
+            <h2>Reglas del Juego</h2>
+            <div class="rules-content">
+                <h3>Objetivo</h3>
+                <p>Controla el desorden mental formando la palabra <strong>BRAIN</strong> con cartas de 4 colores.</p>
+
+                <h3>Descarte</h3>
+                <p>Si tienes 5 o más cartas, debes descartar la carta más alejada de la cuadrícula en el hueco libre
+                    para formar BRAIN.</p>
+
+                <h3>MENTAL</h3>
+                <p>Si quien dijo MENTAL descarta incorrectamente, se rompe el final del juego: roba 2 cartas y continúa
+                    jugando hasta que alguien vuelva a decir MENTAL.</p>
+
+                <h3>Efectos Especiales</h3>
+                <ul>
+                    <li>👁️ Miras una carta tuya</li>
+                    <li>👁️👁️ Miras una carta de otro jugador</li>
+                    <li>🔄 Cambias una carta tuya por una de otro jugador (sin mirar)</li>
+                    <li>👁️🔄 Miras y cambias cartas (varias variantes)</li>
+                    <li>🎯 Robas 3 cartas, las miras y las ordenas</li>
+                    <li>🚫 Carta bloqueada - no se puede descartar este turno</li>
+                </ul>
+            </div>
+            <button id="back-to-menu-btn" class="primary-btn">Volver al Menú</button>
+        </div>
+    </div>
+
+    <!-- Pantalla de juego -->
+    <div id="game-screen" class="screen">
+        <div class="game-header">
+            <div class="player-info">
+                <h3>Tú</h3>
+                <p class="score">Puntos: <span id="player-score">0</span></p>
+            </div>
+
+            <div class="game-status">
+                <div class="status-box">
+                    <p id="turn-indicator">Tu turno</p>
+                    <p id="deck-count">Cartas: <span>52</span></p>
+                </div>
+            </div>
+
+            <div class="ai-info">
+                <h3>IA</h3>
+                <p class="score">Puntos: <span id="ai-score">0</span></p>
+            </div>
+        </div>
+
+        <div class="game-board">
+            <!-- Área de IA -->
+            <div class="player-area ai-area">
+                <h4>Cartas de la IA</h4>
+                <div class="card-grid" id="ai-grid">
+                    <div class="card-slot" data-position="0"></div>
+                    <div class="card-slot" data-position="1"></div>
+                    <div class="card-slot" data-position="2"></div>
+                    <div class="card-slot" data-position="3"></div>
+                </div>
+            </div>
+
+            <!-- Área central -->
+            <div class="center-area">
+                <div class="deck-area">
+                    <div id="draw-pile" class="pile">
+                        <div class="card card-back">Mazo</div>
+                    </div>
+                    <div id="discard-pile" class="pile">
+                        <div class="pile-placeholder">Descarte</div>
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <button id="draw-card-btn" class="action-btn">Robar Carta</button>
+                    <button id="action-swap-btn" class="action-btn" style="display: none;">Sustituir Carta</button>
+                    <button id="action-discard-btn" class="action-btn" style="display: none;">Descartar</button>
+                    <button id="action-effect-btn" class="action-btn" style="display: none;">Usar Efecto</button>
+                    <button id="mental-btn" class="action-btn mental-btn">MENTAL</button>
+                </div>
+
+                <!-- Área de notificaciones -->
+                <div id="notification-area" class="notification-area"></div>
+
+                <!-- Overlay de memorización (Movido aquí) -->
+                <div id="memorize-overlay" class="memorize-overlay">
+                    <p>Memoriza tus 2 cartas inferiores.<br>Haz clic en ellas para verlas.</p>
+                    <button id="finish-memorize-btn" class="action-btn">¡Listo, empezar!</button>
+                </div>
+
+                <!-- Área de Carta Activa (Robada) -->
+                <div id="active-card-container" class="active-card-area">
+                    <span class="active-card-label">Carta Robada</span>
+                    <div id="active-card-slot"></div>
+                    <div id="effect-description" class="effect-description-panel" style="display: none;">
+                        <h4>Efecto</h4>
+                        <p id="effect-text"></p>
+                    </div>
+                </div>
+            </div>
+
+
+
+            <!-- Área del jugador -->
+            <div class="player-area player-area-main" style="position: relative;">
+                <h4>Tus Cartas</h4>
+
+                <div class="card-grid" id="player-grid">
+                    <div class="card-slot" data-position="0"></div>
+                    <div class="card-slot" data-position="1"></div>
+                    <div class="card-slot" data-position="2"></div>
+                    <div class="card-slot" data-position="3"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="game-footer">
+            <button id="quit-game-btn" class="secondary-btn">Salir del Juego</button>
+        </div>
+    </div>
+
+    <!-- Modal para efectos especiales -->
+    <div id="effect-modal" class="modal">
+        <div class="modal-content">
+            <h3 id="effect-title">Efecto Especial</h3>
+            <p id="effect-description"></p>
+            <div id="effect-actions"></div>
+            <button id="close-modal-btn" class="secondary-btn">Cerrar</button>
+        </div>
+    </div>
+
+    <!-- Modal de selección de robo -->
+    <div id="draw-choice-modal" class="modal">
+        <div class="modal-content">
+            <h3>¿De dónde quieres robar?</h3>
+            <div class="modal-buttons">
+                <button id="draw-from-deck-btn" class="primary-btn">🎴 Robar del Mazo</button>
+                <button id="draw-from-discard-btn" class="secondary-btn">♻️ Robar del Descarte</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de resumen de ronda -->
+    <div id="round-summary-modal" class="modal">
+        <div class="modal-content">
+            <h3>Fin de la Ronda <span id="summary-round-number">1</span></h3>
+            <div id="round-scores-detail"></div>
+            <div class="modal-buttons">
+                <button id="next-round-btn" class="primary-btn">Siguiente Ronda</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de fin de juego -->
+    <div id="game-over-modal" class="modal">
+        <div class="modal-content">
+            <h2>¡Juego Terminado!</h2>
+            <div id="final-scores"></div>
+            <div class="modal-buttons">
+                <button id="play-again-btn" class="primary-btn">Jugar de Nuevo</button>
+                <button id="main-menu-btn" class="secondary-btn">Menú Principal</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/card.js"></script>
+    <script src="js/player.js"></script>
+    <script src="js/effects.js"></script>
+    <script src="js/ai.js"></script>
+    <script src="js/game.js"></script>
+    <script src="js/ui.js"></script>
+</body>
+
+</html>
